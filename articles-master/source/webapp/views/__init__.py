@@ -1,1 +1,1 @@
-from .publication_views import IndexView, PublicationView, PublicationCreateView, PublicationUpdateView, PublicationDeleteView
+from .publication_views import IndexView, PublicationLikeView, PublicationView, PublicationCreateView, PublicationUpdateView, PublicationDeleteView

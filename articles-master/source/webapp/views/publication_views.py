@@ -9,7 +9,7 @@ from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
-
+from django.shortcuts import get_object_or_404
 from webapp.forms import PublicationForm, SimpleSearchForm
 from webapp.models import Publication
 
@@ -18,7 +18,6 @@ class IndexView(ListView):
     template_name = 'publication/index.html'
     context_object_name = 'publications'
     model = Publication
-    ordering = ['-created_at']
     paginate_by = 3
     paginate_orphans = 3
 
@@ -139,3 +138,16 @@ class PublicationApiView(View):
             return JsonResponse(data, status=HTTPStatus.CREATED)
         else:
             return JsonResponse({'error': 'No data provided'}, status=HTTPStatus.BAD_REQUEST)
+
+class PublicationLikeView(View):
+    def get(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return JsonResponse({"error": "Forbidden"}, status=403)
+        publication = get_object_or_404(Publication, pk=kwargs.get("pk"))
+        if request.user in publication.likes.all():
+            publication.likes.remove(request.user)
+            liked = False
+        else:
+            publication.likes.add(request.user)
+            liked = True
+        return JsonResponse({"count": publication.likes.count(), "liked": liked,})

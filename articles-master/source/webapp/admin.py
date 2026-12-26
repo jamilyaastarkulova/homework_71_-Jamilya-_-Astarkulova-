@@ -1,13 +1,10 @@
 from django.contrib import admin
-from webapp.models import Article, Comment
+from webapp.models import Publication
 
-admin.site.register(Comment)
-
-
-@admin.register(Article)
-class ArticleAdmin(admin.ModelAdmin):
+@admin.register(Publication)
+class PublicationAdmin(admin.ModelAdmin):
     list_display = ('id', 'title', 'content')
     # list_filter = ('author',)
     search_fields = ('title', 'content')
-    fields = ('id', 'title', 'content', 'status', 'created_at', 'updated_at')
-    readonly_fields = ('id', 'created_at', 'updated_at')
+    fields = ('id', 'title', 'content',)
+    readonly_fields = ('id',)

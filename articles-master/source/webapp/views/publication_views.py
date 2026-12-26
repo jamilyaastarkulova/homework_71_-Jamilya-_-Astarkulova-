@@ -10,14 +10,14 @@ from django.views import View
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
-from webapp.forms import ArticleForm, SimpleSearchForm
-from webapp.models import Article
+from webapp.forms import PublicationForm, SimpleSearchForm
+from webapp.models import Publication
 
 
 class IndexView(ListView):
-    template_name = 'article/index.html'
-    context_object_name = 'articles'
-    model = Article
+    template_name = 'publication/index.html'
+    context_object_name = 'publications'
+    model = Publication
     ordering = ['-created_at']
     paginate_by = 3
     paginate_orphans = 3
@@ -52,47 +52,46 @@ class IndexView(ListView):
             queryset = queryset.filter(query)
         return queryset
 
-class ArticleView(DetailView):
-    template_name = 'article/view.html'
-    model = Article
+class PublicationView(DetailView):
+    template_name = 'publication/view.html'
+    model = Publication
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['comments'] = self.object.comments.order_by('-created_at')
         return context
 
 
-class ArticleCreateView(LoginRequiredMixin, CreateView):
-    template_name = 'article/create.html'
-    model = Article
-    form_class = ArticleForm
+class PublicationCreateView(LoginRequiredMixin, CreateView):
+    template_name = 'publication/create.html'
+    model = Publication
+    form_class = PublicationForm
 
     def form_valid(self, form):
         form.instance.author = self.request.user
         return super().form_valid(form)
 
     def get_success_url(self):
-        return reverse('webapp:article_view', kwargs={'pk': self.object.pk})
+        return reverse('webapp:publication_view', kwargs={'pk': self.object.pk})
 
 
-class ArticleUpdateView(PermissionRequiredMixin, UpdateView):
-    template_name = 'article/update.html'
-    model = Article
-    form_class = ArticleForm
-    permission_required = 'webapp.change_article'
+class PublicationUpdateView(PermissionRequiredMixin, UpdateView):
+    template_name = 'publication/update.html'
+    model = Publication
+    form_class = PublicationForm
+    permission_required = 'webapp.change_publication'
 
     def has_permission(self):
         return super().has_permission() or self.get_object().author == self.request.user
 
     def get_success_url(self):
-        return reverse('webapp:article_view', kwargs={'pk': self.object.pk})
+        return reverse('webapp:publication_view', kwargs={'pk': self.object.pk})
 
 
-class ArticleDeleteView(PermissionRequiredMixin, DeleteView):
-    template_name = 'article/delete.html'
-    model = Article
-    success_url = reverse_lazy('webapp:article_list')
-    permission_required = 'webapp.delete_article'
+class PublicationDeleteView(PermissionRequiredMixin, DeleteView):
+    template_name = 'publication/delete.html'
+    model = Publication
+    success_url = reverse_lazy('webapp:publication_list')
+    permission_required = 'webapp.delete_publication'
 
 
 class TestView(View):
@@ -126,17 +125,17 @@ def get_token_view(request, *args, **kwargs):
     return HttpResponseNotAllowed('Only GET request are allowed')
 
 
-class ArticleApiView(View):
+class PublicationApiView(View):
     def get(self, request, *args, **kwargs):
         fields = ('id', 'title', 'content', 'author', 'status', 'created_at', 'updated_at')
-        articles = Article.objects.values(*fields)
-        return JsonResponse(list(articles), safe=False)
+        publications = Publication.objects.values(*fields)
+        return JsonResponse(list(publications), safe=False)
 
     def post(self, request, *args, **kwargs):
         if request.body:
             data = json.loads(request.body)
-            article = Article.objects.create(**data)
-            data['id'] = article.id
+            publication = Publication.objects.create(**data)
+            data['id'] = publication.id
             return JsonResponse(data, status=HTTPStatus.CREATED)
         else:
             return JsonResponse({'error': 'No data provided'}, status=HTTPStatus.BAD_REQUEST)

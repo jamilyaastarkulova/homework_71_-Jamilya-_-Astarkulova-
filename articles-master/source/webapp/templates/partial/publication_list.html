@@ -6,28 +6,28 @@
 
     <div class="row row-cols-3">
 
-        {% for article in articles %}
+        {% for publication in publications %}
             <div class="col mb-4">
                 <div class="card">
                     <div class="card-header">
-                        Author: {{ article.author }}
+                        Author: {{ publication.author }}
                     </div>
                     <div class="card-body">
-                        <h4 class="card-title">{{ article.title }}</h4>
+                        <h4 class="card-title">{{ publication.title }}</h4>
                         <div>
-                            <a href="{% url 'webapp:article_view' article.pk %}" class="btn-solid theme-primary">Подробнее</a>
-                            {% if perms.webapp.change_article or article.author == request.user %}
-                            <a role="button" href="{% url 'webapp:article_update' article.pk %}"
+                            <a href="{% url 'webapp:publication_view' publication.pk %}" class="btn-solid theme-primary">Подробнее</a>
+                            {% if perms.webapp.change_publication or publication.author == request.user %}
+                            <a role="button" href="{% url 'webapp:publication_update' publication.pk %}"
                                class="btn-solid theme-success">Обновить</a>
                             {% endif %}
-                            {% if perms.webapp.delete_article %}
+                            {% if perms.webapp.delete_publication %}
                             <a role="button"
-                               href="{% url 'webapp:article_delete' article.pk %}"
+                               href="{% url 'webapp:publication_delete' publication.pk %}"
                                class="btn-solid theme-danger">Удалить</a>
                             {% endif %}
 
                             <a role="button"
-                               href="{% url 'webapp:test' article.pk %}"
+                               href="{% url 'webapp:test' publication.pk %}"
                                class="btn-solid theme-success button_press">Нажми</a>
                         </div>
                     </div>

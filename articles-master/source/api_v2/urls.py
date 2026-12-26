@@ -2,10 +2,10 @@ from django.urls import path, include
 from rest_framework import routers
 from rest_framework.authtoken.views import obtain_auth_token
 
-from api_v2.views import ArticleViewSet
+from api_v2.views import PublicationViewSet
 
 router = routers.DefaultRouter()
-router.register(r'articles', ArticleViewSet)
+router.register(r'publications', PublicationViewSet)
 
 app_name = 'api_v2'
 
